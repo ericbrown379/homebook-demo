@@ -4,6 +4,26 @@ A public demo of Homebook, a personal finance platform. It has a Plaid ingest la
 
 **Every number in this repo is synthetic.** The person, banks, merchants and amounts are invented. Nothing comes from a real account.
 
+**Live demo:** _link added after deploy_
+
+## Run the app
+
+```bash
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/streamlit run streamlit_app.py
+```
+
+On start the app generates 18 months of synthetic data ending yesterday, runs `dbt build` (models and tests) into a temporary DuckDB file, and reads every view from the dbt marts. The build reruns once a day.
+
+| Tab | Reads |
+|---|---|
+| Cash forecast | `fct_cash_forecast`, `fct_safe_to_spend`, `int_recurring_cash_flows` |
+| Spending | `fct_transaction` by spend group and kind |
+| Bills | `fct_bill_schedule` by pay period |
+| Debt | `fct_liability` |
+| Pipeline & data quality | raw vs staging row counts, and this build's dbt results |
+| Architecture | the production system this demo is cut from |
+
 ## Synthetic data
 
 `synthetic/generate.py` builds a DuckDB warehouse that matches the production loader's raw Plaid tables column for column:

@@ -1,0 +1,18 @@
+[theme]
+# Light, finance-grade theme. Chart colors live in app/theme.py.
+base = "light"
+primaryColor = "#1D4ED8"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F6F9"
+textColor = "#0F172A"
+linkColor = "#1D4ED8"
+borderColor = "#E2E8F0"
+showWidgetBorder = true
+baseRadius = "small"
+font = "sans-serif"
+chartCategoricalColors = ["#1D4ED8", "#0D9488", "#D97706", "#7C3AED", "#64748B", "#DB2777"]
+
+[theme.sidebar]
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#EEF2F6"
+borderColor = "#E2E8F0"

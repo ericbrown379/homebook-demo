@@ -71,7 +71,7 @@ CARD_LIMIT = 8_000.00
 CARD_PURCHASE_APR = 24.99
 LOAN_RATE = 5.05
 SAVINGS_APY = 4.10
-OPENING = {CHECKING: 1_800.00, SAVINGS: 3_000.00, CARD: 0.00, LOAN: 24_500.00}
+OPENING = {CHECKING: 2_400.00, SAVINGS: 4_000.00, CARD: 0.00, LOAN: 24_500.00}
 RENT = 1_650.00
 
 # --- Fictional merchants -----------------------------------------------------
@@ -179,11 +179,11 @@ class Generator:
 
             if is_payday:
                 # A 4% raise after the first year.
-                base = 2_450 if months_in < 12 else 2_548
+                base = 2_200 if months_in < 12 else 2_288
                 self.add(Txn(CHECKING, day, -self.money(base - 15, base + 15),
                              "BRIGHTLINE ANALYTICS PAYROLL", "Brightline Analytics",
                              "INCOME_SALARY", "other"))
-                self.transfer_to_savings(day, 250.00)
+                self.transfer_to_savings(day, 150.00)
 
             if day.day == 1:
                 self.add(Txn(CHECKING, day, RENT, "OAKVIEW APARTMENTS ACH",
