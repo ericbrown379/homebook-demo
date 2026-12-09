@@ -9,3 +9,10 @@ __pycache__/
 .DS_Store
 .env
 .env.*
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/.user.yml
+logs/

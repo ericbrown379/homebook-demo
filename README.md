@@ -21,12 +21,26 @@ The data includes the sync problems a real Plaid pipeline has to handle, so the 
 - **Modified transactions:** the same id is sent again with a new amount, such as a tip added after the first charge.
 - **Removed transactions:** duplicate charges that Plaid later deletes.
 
-Balances come from the transaction ledger, so the accounts and transactions agree. The same `--seed` always produces the same database.
+Balances come from the transaction ledger, so the accounts and transactions agree. The data ends yesterday by default, so the forecast models always have recent history. The same `--seed` and `--end` always produce the same database.
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -m synthetic.generate --out demo.duckdb   # --seed, --start, --months
+.venv/bin/python -m synthetic.generate --out demo.duckdb   # --seed, --end, --months
 .venv/bin/python -m pytest
 ```
 
 Amounts use Plaid's sign convention: positive is money out, negative is money in.
+
+## dbt warehouse
+
+`dbt/` is the production project's Plaid path, run on the synthetic data. It builds staging, intermediate and mart layers, with 35 tests:
+
+| Layer | Models |
+|---|---|
+| Staging | `stg_plaid__transactions` (dedupe, pending replaced by posted, removed dropped), `stg_plaid__accounts`, `stg_plaid__liabilities` |
+| Intermediate | `int_transactions_categorized` (Plaid categories to one budget vocabulary, sign flip), `int_recurring_cash_flows` (detects bills and paychecks by cadence) |
+| Marts | `fct_transaction`, `fct_cash_forecast`, `fct_safe_to_spend`, `fct_bill_schedule`, `fct_liability`, `dim_pay_period` |
+
+```bash
+cd dbt && ../.venv/bin/dbt build --profiles-dir .
+```

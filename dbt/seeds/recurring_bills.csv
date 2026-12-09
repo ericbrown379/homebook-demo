@@ -1,0 +1,9 @@
+bill,match_pattern,budget_category,cadence,amount,due_day,is_active,notes
+Rent,%oakview%,Rent,monthly,1650.00,1,true,Lease rate; paid by ACH from checking
+Electric,%city power%,Utilities,monthly,110.00,15,true,Runs higher in summer and winter
+Student Loan,%meridian%,Student Loan,monthly,220.00,15,true,Standard repayment plan
+Phone,%brightwave%,Phone,monthly,85.00,4,true,Charged to the card
+Gym,%ironworks%,Health,monthly,39.99,10,true,Charged to the card
+Internet,%fiberlink%,Utilities,monthly,65.00,20,true,Charged to the card
+Streaming,%streamly%,Subscriptions,monthly,15.49,7,true,
+Music,%tunebox%,Subscriptions,monthly,10.99,9,true,

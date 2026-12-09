@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: stg_plaid__transactions
+    description: "One row per live Plaid transaction: newest version of each id, posted rows replace their pending ones, removed ids dropped."
+    columns:
+      - name: transaction_id
+        tests:
+          - not_null
+          - unique
+
+  - name: stg_plaid__accounts
+    description: "One row per account per ingestion run."
+    columns:
+      - name: account_id
+        tests:
+          - not_null
+
+  - name: stg_plaid__liabilities
+    description: "Latest Plaid Liabilities snapshot per account, with the fields the marts use pulled out of raw_json."
+    columns:
+      - name: account_id
+        tests:
+          - not_null
+          - unique

@@ -5,6 +5,8 @@ import pytest
 
 from synthetic.generate import generate
 
+END = date(2026, 6, 30)  # 18 months: Jan 2025 to Jun 2026
+
 # The dedupe / pending / removed logic of stg_plaid__transactions, with the
 # dbt source() calls replaced by table names.
 STAGING_SQL = """
@@ -25,7 +27,7 @@ where rn = 1
 @pytest.fixture(scope="module")
 def db(tmp_path_factory):
     path = tmp_path_factory.mktemp("demo") / "demo.duckdb"
-    generate(path)
+    generate(path, end=END)
     conn = duckdb.connect(str(path), read_only=True)
     yield conn
     conn.close()
@@ -37,8 +39,8 @@ def scalar(conn, sql):
 
 def test_same_seed_same_data(tmp_path):
     a, b = tmp_path / "a.duckdb", tmp_path / "b.duckdb"
-    generate(a, seed=7, months=3)
-    generate(b, seed=7, months=3)
+    generate(a, seed=7, end=date(2026, 3, 31), months=3)
+    generate(b, seed=7, end=date(2026, 3, 31), months=3)
     q = "select * from raw.plaid_transactions order by transaction_id, ingested_at"
     with duckdb.connect(str(a)) as ca, duckdb.connect(str(b)) as cb:
         assert ca.execute(q).fetchall() == cb.execute(q).fetchall()
@@ -100,3 +102,12 @@ def test_liabilities_parse_like_staging(db):
                               from raw.plaid_liabilities where liability_type = 'student'""")
     assert loan_rate == 5.05
     assert scalar(db, "select count(*) from raw.plaid_liabilities") == 2 * 18  # card + loan, monthly
+
+
+def test_default_window_ends_yesterday(tmp_path):
+    from datetime import timedelta
+    path = tmp_path / "now.duckdb"
+    generate(path, months=2)
+    with duckdb.connect(str(path)) as conn:
+        assert scalar(conn, "select max(posted) from raw.plaid_transactions where not pending") <= date.today() - timedelta(days=1)
+        assert scalar(conn, "select max(ingested_at)::date from raw.plaid_accounts") == date.today()

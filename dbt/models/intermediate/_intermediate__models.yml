@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: int_transactions_categorized
+    description: "Plaid transactions on one shared category vocabulary and this project's sign convention (negative = money out)."
+    columns:
+      - name: transaction_id
+        tests:
+          - not_null
+          - unique
+      - name: source
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["plaid"]
+      - name: category
+        tests:
+          - not_null
+
+  - name: int_recurring_cash_flows
+    description: "Repeating bills and income on the liquid (Plaid depository) accounts, with cadence, typical amount and next expected date."
+    columns:
+      - name: cadence_days
+        tests:
+          - not_null
+          - accepted_values:
+              values: [7, 14, 30]
+              quote: false
+      - name: forecast_amount
+        tests:
+          - not_null

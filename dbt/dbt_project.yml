@@ -1,0 +1,37 @@
+name: 'homebook'
+version: '1.0.0'
+config-version: 2
+
+profile: 'homebook_demo'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  homebook:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  homebook:
+    +schema: seeds
+
+vars:
+  # Cash forecast (fct_cash_forecast / fct_safe_to_spend). Override per run:
+  #   dbt build --vars '{cash_floor: 750}'
+  cash_floor: 500      # dollars to always keep across liquid accounts
+  forecast_days: 45    # how far ahead to project
+  # First payday of the biweekly grid. Matches PAY_ANCHOR in synthetic/generate.py.
+  pay_anchor_date: '2025-01-03'

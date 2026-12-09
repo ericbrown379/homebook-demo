@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: dim_pay_period
+    description: "Generated biweekly pay period calendar, anchored on var('pay_anchor_date') and running a year past today."
+    columns:
+      - name: pay_period_key
+        tests:
+          - not_null
+          - unique
+
+  - name: fct_transaction
+    description: "The transaction feed the app reads: shared category vocabulary, spend group and spend kind, negative = money out."
+    columns:
+      - name: transaction_id
+        tests:
+          - not_null
+          - unique
+      - name: spend_group
+        description: "Finer budget group inside category (Groceries, Coffee Shops, Online Shopping...). seeds/spend_group_crosswalk.csv."
+        tests:
+          - not_null
+      - name: spend_kind
+        description: "Bill, Need, Want or Warning sign, from seeds/spend_groups.csv; Other for non-spending categories."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["Bill", "Need", "Want", "Warning sign", "Other"]
+      - name: channel
+        tests:
+          - accepted_values:
+              values: ["Online", "In store", "Other", "Unknown"]
+
+  - name: fct_cash_forecast
+    description: "Day-by-day projected balance across liquid accounts: opening balance + recurring income - recurring bills - average daily variable spend."
+    columns:
+      - name: forecast_date
+        tests:
+          - not_null
+          - unique
+      - name: projected_balance
+        tests:
+          - not_null
+
+  - name: fct_safe_to_spend
+    description: "One row: lowest projected balance before the next payday, minus the cash floor."
+    columns:
+      - name: safe_to_spend
+        tests:
+          - not_null
+
+  - name: fct_liability
+    description: "One row per debt account with balance, limit, utilization (cards), APR or rate, minimum payment, due date and payoff date."
+    columns:
+      - name: account_id
+        tests:
+          - not_null
+          - unique
+      - name: liability_type
+        tests:
+          - accepted_values:
+              values: ["credit", "student", "mortgage"]
+
+  - name: fct_bill_schedule
+    description: "Recurring bills (seeds/recurring_bills.csv) placed into the pay period each falls due in, with what was actually paid toward each in that period."
+    columns:
+      - name: pay_period_key
+        tests:
+          - not_null
+      - name: bill
+        tests:
+          - not_null
+      - name: budget_category
+        tests:
+          - not_null

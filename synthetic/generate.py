@@ -9,8 +9,9 @@ shape the real loader writes them:
     raw.plaid_liabilities           monthly credit card and student loan snapshots
 
 Every person, institution, merchant and amount is invented. Nothing here is
-derived from real account data. The same --seed always produces the same
-database, so tests and screenshots are reproducible.
+derived from real account data. The data runs for --months months up to
+--end (default: yesterday). The same --seed and --end always produce the
+same database, so tests and screenshots are reproducible.
 
 Amounts follow Plaid's convention: positive is money out, negative is money in.
 
@@ -62,10 +63,16 @@ ACCOUNTS = {
                type="loan", subtype="student"),
 }
 
+# Paydays fall every other Friday on this grid, whatever window is generated.
+# dbt's dim_pay_period anchors on the same date (var pay_anchor_date).
+PAY_ANCHOR = date(2025, 1, 3)
+
 CARD_LIMIT = 8_000.00
 CARD_PURCHASE_APR = 24.99
 LOAN_RATE = 5.05
 SAVINGS_APY = 4.10
+OPENING = {CHECKING: 1_800.00, SAVINGS: 3_000.00, CARD: 0.00, LOAN: 24_500.00}
+RENT = 1_650.00
 
 # --- Fictional merchants -----------------------------------------------------
 # (name, merchant_name, pfc_detailed, payment_channel, low, high)
@@ -123,23 +130,27 @@ class Txn:
         return primary_of(self.pfc_detailed)
 
 
+def months_back(end: date, months: int) -> date:
+    """First day of the month `months - 1` months before `end`'s month."""
+    y, m = divmod(end.year * 12 + end.month - 1 - (months - 1), 12)
+    return date(y, m + 1, 1)
+
+
 @dataclass
 class Generator:
     seed: int = 42
-    start: date = date(2025, 1, 1)
+    # Last day of data. Defaults to yesterday, so the forecast models, which
+    # look back 90 to 180 days from today, always have recent history.
+    end: date = field(default_factory=lambda: date.today() - timedelta(days=1))
     months: int = 18
     rng: random.Random = field(init=False)
     txns: list[Txn] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         self.rng = random.Random(self.seed)
+        self.start = months_back(self.end, self.months)
 
     # -- helpers ---------------------------------------------------------------
-
-    @property
-    def end(self) -> date:
-        y, m = divmod(self.start.month - 1 + self.months, 12)
-        return date(self.start.year + y, m + 1, 1) - timedelta(days=1)
 
     def new_id(self, prefix: str = "txn") -> str:
         return f"{prefix}_{self.rng.getrandbits(80):020x}"
@@ -161,10 +172,9 @@ class Generator:
 
     def build(self) -> None:
         day = self.start
-        first_friday = self.start + timedelta(days=(4 - self.start.weekday()) % 7)
         while day <= self.end:
             months_in = (day.year - self.start.year) * 12 + day.month - self.start.month
-            is_payday = day >= first_friday and (day - first_friday).days % 14 == 0
+            is_payday = (day - PAY_ANCHOR).days % 14 == 0
             last_dom = calendar.monthrange(day.year, day.month)[1]
 
             if is_payday:
@@ -173,11 +183,15 @@ class Generator:
                 self.add(Txn(CHECKING, day, -self.money(base - 15, base + 15),
                              "BRIGHTLINE ANALYTICS PAYROLL", "Brightline Analytics",
                              "INCOME_SALARY", "other"))
-                self.transfer_to_savings(day, 500.00)
+                self.transfer_to_savings(day, 250.00)
 
             if day.day == 1:
-                self.add(Txn(CHECKING, day, 1_450.00, "OAKVIEW APARTMENTS ACH",
+                self.add(Txn(CHECKING, day, RENT, "OAKVIEW APARTMENTS ACH",
                              "Oakview Apartments", "RENT_AND_UTILITIES_RENT", "other"))
+            if day.day == 5:
+                self.add(Txn(CHECKING, day, 400.00, "LEDGERLINE BROKERAGE CONTRIB",
+                             "Ledgerline Brokerage", "TRANSFER_OUT_INVESTMENT_AND_RETIREMENT_FUNDS",
+                             "other"))
             if day.day == 15:
                 summer_or_winter = day.month in (1, 2, 7, 8, 12)
                 self.add(Txn(CHECKING, day, self.money(95, 160) if summer_or_winter else self.money(60, 100),
@@ -226,7 +240,7 @@ class Generator:
 
     def savings_interest(self, day: date) -> None:
         balance = -sum(t.amount for t in self.txns if t.account_id == SAVINGS and t.posted <= day)
-        balance += 6_000.00  # opening balance
+        balance += OPENING[SAVINGS]
         interest = round(balance * SAVINGS_APY / 100 / 12, 2)
         if interest > 0:
             self.add(Txn(SAVINGS, day, -interest, "INTEREST PAYMENT", None,
@@ -343,13 +357,12 @@ def transaction_rows(gen: Generator) -> tuple[list[tuple], list[tuple]]:
 
 def account_rows(gen: Generator) -> list[tuple]:
     """One snapshot per account per daily sync, balances computed from the ledger."""
-    opening = {CHECKING: 3_200.00, SAVINGS: 6_000.00, CARD: 0.00, LOAN: 24_500.00}
     by_day: dict[tuple[str, date], float] = {}
     for t in gen.txns:
         by_day[(t.account_id, t.posted)] = by_day.get((t.account_id, t.posted), 0.0) + t.amount
 
     rows = []
-    balance = dict(opening)
+    balance = dict(OPENING)
     day = gen.start
     while day <= gen.end:
         # Depository balances fall when money goes out; card balances rise.
@@ -443,9 +456,9 @@ CREATE OR REPLACE TABLE raw.plaid_liabilities (
 """
 
 
-def generate(out: Path, seed: int = 42, start: date = date(2025, 1, 1),
+def generate(out: Path, seed: int = 42, end: date | None = None,
              months: int = 18) -> dict[str, int]:
-    gen = Generator(seed=seed, start=start, months=months)
+    gen = Generator(seed=seed, months=months) if end is None else Generator(seed=seed, end=end, months=months)
     gen.build()
     txns, removed = transaction_rows(gen)
     accounts = account_rows(gen)
@@ -468,10 +481,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--out", type=Path, default=Path("demo.duckdb"))
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--start", type=date.fromisoformat, default=date(2025, 1, 1))
+    parser.add_argument("--end", type=date.fromisoformat, default=None,
+                        help="last day of data (default: yesterday)")
     parser.add_argument("--months", type=int, default=18)
     args = parser.parse_args()
-    counts = generate(args.out, args.seed, args.start, args.months)
+    counts = generate(args.out, args.seed, args.end, args.months)
     for table, n in counts.items():
         print(f"raw.{table:<28} {n:>6,} rows")
     print(f"wrote {args.out}")

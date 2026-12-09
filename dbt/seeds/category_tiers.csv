@@ -1,0 +1,25 @@
+category,tier,notes
+Rent,Essential-Fixed,Same contracted amount each cycle
+Student Loan,Essential-Fixed,Fixed loan payment
+Phone,Essential-Fixed,Fixed monthly plan
+Utilities,Essential-Fixed,Fixed monthly bill
+Subscriptions,Essential-Fixed,Recurring fixed charge
+Debt Payment,Essential-Fixed,"Fixed loan payment (non-student, non-credit-card)"
+Food & Dining,Essential-Variable,Necessary but amount fluctuates
+Health,Essential-Variable,Necessary but amount fluctuates
+Auto & Transport,Essential-Variable,Gas/parking fluctuate with usage
+Personal Care,Essential-Variable,Basic grooming - amount fluctuates
+Fee,Essential-Variable,Unavoidable-ish bank/ATM fees
+Services,Essential-Variable,"Insurance, childcare, accounting/legal - amount fluctuates"
+Travel,Optional,Discretionary
+Entertainment,Optional,Discretionary
+Shopping,Optional,Discretionary
+BNPL Purchases,Optional,Discretionary purchases financed via Klarna
+Investment Contribution,Investment,Increases net worth - reduces cash
+Internal Transfer,Excluded,Money moving between own accounts - not spend
+Credit Card Payment,Excluded,Settles debt for spend already counted when the card was swiped
+P2P Transfer,Excluded,"Real money leaving to another person (Zelle/Cash App) - purpose unknown, not classified as essential or optional without more context"
+Payroll Income,Excluded,Income not expense
+Interest Income,Excluded,Income not expense
+Other Income,Excluded,Income not expense
+Uncategorized,Excluded,No signal yet to classify

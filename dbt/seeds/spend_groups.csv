@@ -1,0 +1,47 @@
+spend_group,spend_kind,why
+Rent,Bill,Contracted housing cost
+Phone,Bill,Fixed monthly plan
+Internet & Cable,Bill,Fixed monthly service
+Electric & Gas,Bill,Monthly utility
+Other Utilities,Bill,Monthly utility
+Student Loan,Bill,Required loan payment
+Loan Payments,Bill,Required loan payment
+Insurance,Bill,Required coverage
+Groceries,Need,Food at home; the cheapest way to eat
+Household & Superstores,Need,"Target/Walmart runs: mostly household needs, some impulse buys"
+Gas,Need,Driving to work and errands
+Parking & Tolls,Need,Cost of getting around
+Car Maintenance,Need,Keeps the car running
+Other Transport,Need,Cost of getting around
+Pharmacy,Need,Medicine and health supplies
+Medical,Need,Doctor visits
+Laundry,Need,Basic upkeep
+Education,Need,Courses and school costs
+Childcare,Need,Care costs
+Financial Services,Need,Tax and accounting help
+Home & Hardware,Need,Home upkeep
+Other Services,Need,General services
+Restaurants,Want,Eating out; the biggest flexible food cost
+Fast Food,Want,Quick meals out; small charges that add up
+Coffee Shops,Want,Daily habit; small charges that add up fast
+Alcohol & Bars,Want,Drinks out and liquor stores
+Food Delivery,Want,Delivery apps; markups and fees on top of the meal
+Snacks & Other Food,Want,Snacks and vending; impulse buys
+Convenience Stores,Want,Gas-station and corner-store runs; frequent impulse buys
+Online Shopping,Want,Amazon and other online orders; easy to overspend with one click
+Clothing,Want,Clothes and accessories
+Tobacco & Vape,Want,Recurring habit
+Other Shopping,Want,In-store shopping
+Rideshare,Want,Uber/Lyft; often a convenience over driving
+Movies & Streaming,Want,Movies and shows
+Going Out & Events,Want,"Nights out, events and outings"
+Hair & Beauty,Want,Haircuts and beauty
+Fitness,Want,Gym and fitness
+Subscriptions,Want,Recurring charges that are easy to forget
+Flights,Want,Air travel
+Lodging,Want,Hotels and stays
+Rental Cars & Other Travel,Want,Other travel costs
+"Buy Now, Pay Later",Warning sign,Purchases financed with Klarna/Affirm; future paychecks are already spent
+Overdraft Fees,Warning sign,Account ran short; pure cost with nothing bought
+ATM & Bank Fees,Warning sign,Avoidable bank charges
+Legal & Fines,Warning sign,"Tickets, court fines and legal costs"

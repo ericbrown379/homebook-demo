@@ -1,0 +1,9 @@
+# Local DuckDB file built by synthetic/generate.py. No credentials needed.
+# Run dbt from this folder with --profiles-dir . (see the README).
+homebook_demo:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('HOMEBOOK_DEMO_DB', '../demo.duckdb') }}"
+      threads: 4

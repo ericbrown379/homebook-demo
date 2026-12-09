@@ -1,0 +1,46 @@
+category,pfc_detailed,payment_channel,spend_group
+Food & Dining,,online,Food Delivery
+Food & Dining,FOOD_AND_DRINK_GROCERIES,,Groceries
+Food & Dining,FOOD_AND_DRINK_RESTAURANT,,Restaurants
+Food & Dining,FOOD_AND_DRINK_FAST_FOOD,,Fast Food
+Food & Dining,FOOD_AND_DRINK_COFFEE,,Coffee Shops
+Food & Dining,FOOD_AND_DRINK_BEER_WINE_AND_LIQUOR,,Alcohol & Bars
+Food & Dining,FOOD_AND_DRINK_OTHER_FOOD_AND_DRINK,,Snacks & Other Food
+Food & Dining,FOOD_AND_DRINK_VENDING_MACHINES,,Snacks & Other Food
+Food & Dining,,,Restaurants
+Shopping,,online,Online Shopping
+Shopping,GENERAL_MERCHANDISE_CONVENIENCE_STORES,,Convenience Stores
+Shopping,GENERAL_MERCHANDISE_SUPERSTORES,,Household & Superstores
+Shopping,GENERAL_MERCHANDISE_CLOTHING_AND_ACCESSORIES,,Clothing
+Shopping,GENERAL_MERCHANDISE_TOBACCO_AND_VAPE,,Tobacco & Vape
+Shopping,HOME_IMPROVEMENT_HARDWARE,,Home & Hardware
+Shopping,,,Other Shopping
+Auto & Transport,TRANSPORTATION_GAS,,Gas
+Auto & Transport,TRANSPORTATION_TAXIS_AND_RIDE_SHARES,,Rideshare
+Auto & Transport,TRANSPORTATION_PARKING,,Parking & Tolls
+Auto & Transport,TRANSPORTATION_TOLLS,,Parking & Tolls
+Auto & Transport,GENERAL_SERVICES_AUTOMOTIVE,,Car Maintenance
+Auto & Transport,,,Other Transport
+Entertainment,ENTERTAINMENT_TV_AND_MOVIES,,Movies & Streaming
+Entertainment,,,Going Out & Events
+Health,MEDICAL_PHARMACIES_AND_SUPPLEMENTS,,Pharmacy
+Health,PERSONAL_CARE_GYMS_AND_FITNESS_CENTERS,,Fitness
+Health,,,Medical
+Personal Care,PERSONAL_CARE_LAUNDRY_AND_DRY_CLEANING,,Laundry
+Personal Care,,,Hair & Beauty
+Fee,BANK_FEES_OVERDRAFT_FEES,,Overdraft Fees
+Fee,,,ATM & Bank Fees
+Services,GENERAL_SERVICES_INSURANCE,,Insurance
+Services,GENERAL_SERVICES_EDUCATION,,Education
+Services,GENERAL_SERVICES_CONSULTING_AND_LEGAL,,Legal & Fines
+Services,GENERAL_SERVICES_ACCOUNTING_AND_FINANCIAL_PLANNING,,Financial Services
+Services,GENERAL_SERVICES_CHILDCARE,,Childcare
+Services,,,Other Services
+Travel,TRAVEL_FLIGHTS,,Flights
+Travel,TRAVEL_LODGING,,Lodging
+Travel,,,Rental Cars & Other Travel
+Utilities,RENT_AND_UTILITIES_INTERNET_AND_CABLE,,Internet & Cable
+Utilities,RENT_AND_UTILITIES_GAS_AND_ELECTRICITY,,Electric & Gas
+Utilities,,,Other Utilities
+BNPL Purchases,,,"Buy Now, Pay Later"
+Debt Payment,,,Loan Payments

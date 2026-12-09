@@ -1,0 +1,31 @@
+version: 2
+
+sources:
+  - name: plaid
+    schema: raw
+    description: "Raw Plaid tables. In this demo they are written by synthetic/generate.py with the same columns the production loader writes."
+    tables:
+      - name: plaid_accounts
+        description: "Account balance snapshot per account per daily sync."
+        columns:
+          - name: account_id
+            tests:
+              - not_null
+      - name: plaid_transactions
+        description: "Plaid Sync API transactions, including Plaid's personal_finance_category (pfc_primary / pfc_detailed). Modified transactions arrive again under the same transaction_id."
+        columns:
+          - name: transaction_id
+            tests:
+              - not_null
+      - name: plaid_removed_transactions
+        description: "Transaction ids Plaid reported as removed on a sync. Dropped in stg_plaid__transactions."
+        columns:
+          - name: transaction_id
+            tests:
+              - not_null
+      - name: plaid_liabilities
+        description: "Plaid Liabilities snapshot (credit cards, student loans, mortgages), Plaid's object verbatim in raw_json minus account_number."
+        columns:
+          - name: account_id
+            tests:
+              - not_null
