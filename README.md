@@ -12,7 +12,7 @@ A public demo of Homebook, a personal finance platform. It has a Plaid ingest la
 |---|---|---|
 | Ingestion | Plaid (transactions, balances, liabilities, investments); bank statement PDFs through an asset-triggered Airflow DAG; structured credit report reviews from all three bureaus | Synthetic generator that writes the same raw Plaid tables |
 | Warehouse and modeling | dbt on MotherDuck (DuckDB): staging → intermediate → marts, tested at every layer | The same dbt models and tests on local DuckDB |
-| Distributed processing | **Databricks** with **PySpark** on serverless compute and **Unity Catalog**: SEC EDGAR XBRL filings, 14M+ facts from 14,500+ companies, built into 240K quarters of point-in-time fundamentals for 4,800+ tickers, exported as Parquet into the warehouse | Described only (public data, runs in Databricks) |
+| Distributed processing | **Databricks** with **PySpark** on serverless compute and **Unity Catalog**: SEC EDGAR XBRL filings, 14M+ facts from 14,500+ companies, built into 240K quarters of point-in-time fundamentals for 4,800+ tickers, exported as Parquet into the warehouse | The production PySpark notebooks and job script in [`sec_edgar/`](sec_edgar/) |
 | Orchestration | Airflow (asset-triggered DAGs), GitHub Actions and launchd for the daily load, Databricks Jobs for the Spark pipeline | `dbt build` on app start |
 | AI agents | Claude agents (via litellm) calling warehouse tools through a custom MCP server: spending Q&A, year planning, and an invest analyst gated on savings readiness | Described only |
 | App | Streamlit, Plotly | Streamlit, Plotly |
@@ -76,3 +76,13 @@ Amounts use Plaid's sign convention: positive is money out, negative is money in
 ```bash
 cd dbt && ../.venv/bin/dbt build --profiles-dir .
 ```
+
+## Databricks: SEC fundamentals
+
+[`sec_edgar/`](sec_edgar/) is the production Spark pipeline, unchanged except for where it loads. It turns SEC's XBRL bulk file into point-in-time quarterly fundamentals:
+
+- **Bronze:** repacks an unsplittable zip into 64 gzip NDJSON shards so Spark reads in parallel, parses with an explicit `MapType` schema, and explodes to one row per fact (14M+ rows).
+- **Silver:** first-reported values only (no restatement look-ahead), derives Q4 from the 10-K minus three 10-Qs, and builds rolling trailing-twelve-month sums with window functions.
+- **Gold:** margins, returns, liquidity and leverage ratios, per-share values, and an `available_date` for backtests that avoid look-ahead.
+
+It needs a Databricks workspace (Free Edition works). See [`sec_edgar/README.md`](sec_edgar/README.md) for setup and known gaps.

@@ -16,3 +16,6 @@ dbt/logs/
 dbt/dbt_packages/
 dbt/.user.yml
 logs/
+
+# SEC export pulled by sec_edgar/refresh.sh
+data/
